@@ -1,98 +1,178 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# User Management API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+A hands-on NestJS learning project demonstrating core backend development concepts — Controllers, Providers, Modules, DTOs, Validation Pipes, and Dependency Injection — built through two parallel implementations of the same CRUD domain.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+Built for developers who want to see NestJS fundamentals in practice, from a simple in-memory data layer through to a real database-backed module using Prisma and PostgreSQL.
 
-## Description
+## Overview
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+This repo contains two feature modules that both manage user-style records, at different levels of maturity:
 
-## Project setup
+- **`users`** — an in-memory CRUD module. No database, no persistence — data lives in a class property and resets on server restart. This is the "fundamentals" module: Controllers, Services, DTOs, `class-validator` decorators, and Nest's built-in `ValidationPipe` and `ParseIntPipe`.
+- **`employees`** — a database-backed CRUD module using **Prisma** as the ORM against **PostgreSQL**, wired through a shared `DatabaseModule`/`DatabaseService`.
 
-```bash
-$ npm install
+Having both side by side is useful for seeing how the same request/response shape changes once a real database and an ORM enter the picture.
+
+## Tech Stack
+
+- [NestJS](https://nestjs.com/) 11
+- TypeScript
+- Prisma ORM 6 + `@prisma/adapter-pg`
+- PostgreSQL
+- `class-validator` / `class-transformer`
+- Jest (unit + e2e tests)
+- ESLint + Prettier
+
+## Project Structure
+
+```
+src/
+├── app.module.ts              # Root module — wires up Users, Database, Employees
+├── app.controller.ts
+├── app.service.ts
+├── main.ts                    # Application entry point
+│
+├── users/                     # In-memory CRUD module
+│   ├── users.controller.ts
+│   ├── users.service.ts
+│   ├── users.module.ts
+│   └── dto/
+│       ├── create-user.dto.ts
+│       └── update-user.dto.ts
+│
+├── employees/                 # Prisma/Postgres-backed CRUD module
+│   ├── employees.controller.ts
+│   ├── employees.service.ts
+│   └── employees.module.ts
+│
+└── database/                  # Shared Prisma client wrapper
+    ├── database.service.ts
+    └── database.module.ts
+
+prisma/
+├── schema.prisma              # Employee model + Role enum
+└── migrations/                # SQL migration history
+
+test/
+└── app.e2e-spec.ts
 ```
 
-## Compile and run the project
+## Getting Started
+
+### Prerequisites
+
+- Node.js
+- A PostgreSQL database (local or hosted)
+
+### Installation
+
+```bash
+npm install
+```
+
+### Environment Variables
+
+Create a `.env` file in the project root with your database connection string:
+
+```env
+DATABASE_URL="postgresql://USER:PASSWORD@HOST:PORT/DATABASE"
+```
+
+### Database Setup
+
+Apply the existing Prisma migrations to your database:
+
+```bash
+npx prisma migrate deploy
+```
+
+This creates the `Employee` table used by the `employees` module. The `users` module needs no setup — it stores data in memory.
+
+### Running the App
 
 ```bash
 # development
-$ npm run start
+npm run start
 
 # watch mode
-$ npm run start:dev
+npm run start:dev
 
 # production mode
-$ npm run start:prod
+npm run start:prod
 ```
 
-## Run tests
+The app listens on `PORT` (defaults to `3000`).
+
+### Running Tests
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+npm run test        # unit tests
+npm run test:e2e    # end-to-end tests
+npm run test:cov    # coverage report
 ```
 
-## Deployment
+## API Reference
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+### Users (`/users`) — in-memory
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+| Method | Route        | Description                                                              |
+| ------ | ------------ | ------------------------------------------------------------------------ |
+| GET    | `/users`     | List all users. Optional `?role=` filter (`INTERN`, `ENGINEER`, `ADMIN`) |
+| GET    | `/users/:id` | Get a single user by numeric ID                                          |
+| POST   | `/users`     | Create a user (validated via `CreateUserDto`)                            |
+| PATCH  | `/users/:id` | Partially update a user (`UpdateUserDto`)                                |
+| DELETE | `/users/:id` | Delete a user                                                            |
 
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+**Create/update payload:**
+
+```json
+{
+  "name": "Jane Doe",
+  "email": "jane@example.com",
+  "role": "ENGINEER"
+}
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+`role` must be one of `INTERN`, `ENGINEER`, `ADMIN` — enforced by `@IsEnum`. `email` is validated with `@IsEmail`, `name` with `@IsString`/`@IsNotEmpty`.
 
-## Resources
+### Employees (`/employees`) — Prisma + PostgreSQL
 
-Check out a few resources that may come in handy when working with NestJS:
+| Method | Route            | Description                               |
+| ------ | ---------------- | ----------------------------------------- |
+| POST   | `/employees`     | Create an employee record in the database |
+| GET    | `/employees`     | List employees. Optional `?role=` filter  |
+| GET    | `/employees/:id` | Get a single employee by ID               |
+| PATCH  | `/employees/:id` | Update an employee                        |
+| DELETE | `/employees/:id` | Delete an employee                        |
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+**Employee model (`prisma/schema.prisma`):**
 
-## Support
+```prisma
+model Employee {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  role      Role
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+enum Role {
+  INTERN
+  ENGINEER
+  ADMIN
+}
+```
 
-## Stay in touch
+## Key Concepts Demonstrated
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+- **Modules** — feature isolation via `UsersModule`, `EmployeesModule`, `DatabaseModule`
+- **Dependency Injection** — services injected into controllers, `DatabaseService` injected into `EmployeesService`
+- **DTOs & Validation** — `class-validator` decorators, `ValidationPipe`, and `PartialType` for update DTOs
+- **Pipes** — `ParseIntPipe` for route param coercion
+- **Prisma integration** — a `DatabaseService` that extends `PrismaClient` and connects on module init (`OnModuleInit`)
+- **REST conventions** — standard `GET`/`POST`/`PATCH`/`DELETE` verbs mapped to resource routes
 
 ## License
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+UNLICENSED — personal learning project.
